@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { Equal } from "hsu-utils";
 import { SearchCardOption } from "../_components/OptionRow";
 import { getRealValues } from "../_utils";
@@ -22,9 +22,13 @@ export function useSearchCardValue({
   const [value, setValue] = useState<Record<string, unknown>>({});
   const [lastValue, setLastValue] = useState<Record<string, unknown>>({});
   const [internalValue, setInternalValue] = useState<string>("");
+  const appliedDefault = useRef<Record<string, unknown>>();
 
+  // defaultValue is applied again only when its content changes: a parent that builds an equal object on every
+  // render must not reset what the user has picked since.
   useEffect(() => {
-    if (defaultValue) {
+    if (defaultValue && !(appliedDefault.current && Equal.ObjEqual(defaultValue, appliedDefault.current))) {
+      appliedDefault.current = defaultValue;
       setValue(defaultValue);
       setLastValue(defaultValue);
       setInternalValue((defaultValue[searchField] as string) || "");
